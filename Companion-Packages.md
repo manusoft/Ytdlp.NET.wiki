@@ -75,7 +75,7 @@ ytdlp.SetFFMpegLocation(@"C:\Tools\ffmpeg.exe");
 ## See also
 
 - [Main page](Ytdlp.NET)
-- [Usage Examples](Usage-Examples)
+- [Usage Examples](How‐to-Guides)
 - [Metadata Model](Metadata-Model)
 - NuGet Gallery: https://www.nuget.org/packages/Ytdlp.Stable.Build (and others)
 
