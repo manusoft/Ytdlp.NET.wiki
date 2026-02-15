@@ -126,5 +126,4 @@ if (bestAudio != null)
 - `Formats` and `RequestedFormats` can be large (50–100+ entries) — filter early.
 - Some fields (e.g. `Filesize`, `LikeCount`) are sometimes missing or approximate.
 
-See also: [Main page](wiki) | [Usage Examples](How‐to-Guides)
 ```
