@@ -185,8 +185,8 @@ if (meta != null)
 ```
 
 See also:  
-- [Usage Examples](How‐to-Guides)  
 - [Metadata Model](Metadata-Model)  
 - [Companion Packages](Companion-Packages)
+- [Changelog](Changelog)  
 
 *Last updated: February 15, 2026*
