@@ -126,4 +126,9 @@ if (bestAudio != null)
 - `Formats` and `RequestedFormats` can be large (50–100+ entries) — filter early.
 - Some fields (e.g. `Filesize`, `LikeCount`) are sometimes missing or approximate.
 
-```
+## See also
+- [Usage Examples](How‐to-Guides)
+- [Changelog](Changelog)
+- NuGet Gallery: https://www.nuget.org/packages/Ytdlp.Stable.Build (and others)
+
+*Last updated: February 15, 2026*
