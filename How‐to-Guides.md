@@ -183,3 +183,10 @@ if (meta != null)
     Console.WriteLine($"Best thumb:  {meta.BestThumbnailUrl}");
 }
 ```
+
+See also:  
+- [Usage Examples](How‐to-Guides)  
+- [Metadata Model](Metadata-Model)  
+- [Companion Packages](Companion-Packages)
+
+*Last updated: February 15, 2026*
