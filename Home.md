@@ -53,8 +53,7 @@ It does **not** bundle yt-dlp — users must install yt-dlp separately (or use c
 <PackageReference Include="Ytdlp.Stable.Build" Version="*" />
 <PackageReference Include="Ytdlp.FFmpeg.Build" Version="*" />
 <PackageReference Include="Ytdlp.FFprobe.Build" Version="*" />
-<!-- Optional: only for advanced JS extractor features -->
-<!-- <PackageReference Include="Ytdlp.Deno.Runtime" Version="*" /> -->
+<PackageReference Include="Ytdlp.Deno.Runtime" Version="*" /> 
 ```
 
 These packages automatically download and extract the latest yt-dlp / FFmpeg binaries into your output folder.
@@ -95,6 +94,34 @@ Console.WriteLine($"Duration: {meta?.Duration} s");
 Console.WriteLine($"Views: {meta?.ViewCount:N0}");
 Console.WriteLine($"Best thumbnail: {meta?.BestThumbnailUrl}");
 ```
+
+### Thread Safety & Disposal
+
+- **Ytdlp is not thread-safe**  
+  Do **not** use the same instance from multiple threads or concurrent tasks.  
+  Always create a fresh instance per download operation when running in parallel.
+
+  **Safe example (concurrent batch)**:
+  ```csharp
+  var tasks = urls.Select(async url =>
+  {
+      var y = new Ytdlp(); // new instance per task
+      await y.SetFormat("best").ExecuteAsync(url);
+  });
+  await Task.WhenAll(tasks);
+  ```
+
+  **Unsafe (will cause race conditions)**:
+  ```csharp
+  var y = new Ytdlp(); // shared instance
+  var tasks = urls.Select(u => y.SetFormat("best").ExecuteAsync(u));
+  await Task.WhenAll(tasks);
+  ```
+
+- **Disposal**  
+  In v2.0 the class does not implement IDisposable. 
+  Internal resources (e.g. child processes) are cleaned up automatically when the instance is garbage-collected.
+  Proper Dispose support and an immutable builder pattern (for safe reuse) are planned for later.
 
 ## Dependencies
 
