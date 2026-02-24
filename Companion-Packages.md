@@ -12,7 +12,7 @@ These packages are **optional** but **strongly recommended** for most users.
 | `Ytdlp.Stable.Build`          | Latest stable yt-dlp executable      | **Yes**   | auto (matches yt-dlp release)   | `Install-Package Ytdlp.Stable.Build` |
 | `Ytdlp.FFmpeg.Build`          | Full FFmpeg binary (merging, conversion, thumbnails) | **Recommended** | auto (latest stable)            | `Install-Package Ytdlp.FFmpeg.Build` |
 | `Ytdlp.FFprobe.Build`         | FFprobe (metadata probing, format detection) | **Recommended** | auto (matches FFmpeg)           | `Install-Package Ytdlp.FFprobe.Build` |
-| `Ytdlp.Deno.Runtime`          | Deno runtime (advanced JS extractor support) | **Optional** | auto (latest stable Deno)       | `Install-Package Ytdlp.Deno.Runtime` |
+| `Ytdlp.Deno.Runtime`          | Deno runtime (advanced JS extractor support) | **Yes** | auto (latest stable Deno)       | `Install-Package Ytdlp.Deno.Runtime` |
 
 ### Why use these packages?
 
