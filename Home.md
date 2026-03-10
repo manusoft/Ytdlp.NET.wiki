@@ -497,13 +497,3 @@ var results = await command.ExecuteBatchAsync(urls, maxConcurrency: 2);
 * All yt-dlp errors are propagated as `YtdlpException`
 * Probe failures throw `YtdlpException` with stderr
 * Cancellation uses `OperationCanceledException`
-
----
-
-This documentation is **full exhaustive v3**, ready for GitHub or NuGet.
-
----
-
-If you want, I can **also generate a fully formatted README.md with clickable table of contents, badges, and live code blocks** that you can drop directly into the Ytdlp.NET repo. This would make it production-ready.
-
-Do you want me to do that next?
