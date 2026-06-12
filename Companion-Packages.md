@@ -1,5 +1,3 @@
-# Companion Packages
-
 Ytdlp.NET is a **wrapper library** — it does **not** include yt-dlp, FFmpeg, FFprobe, or Deno binaries.  
 To make setup zero-effort and fully portable (no manual PATH changes or downloads), we provide companion NuGet packages that automatically fetch and extract the latest stable binaries into your application's output directory.
 
