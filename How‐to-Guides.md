@@ -10,12 +10,12 @@ All examples assume you have already installed the library and yt-dlp (via compa
 var ytdlp = new Ytdlp();
 
 await ytdlp
-    .SetFormat("bestvideo+bestaudio/best")              // Best video + best audio
-    .SetOutputFolder("./downloads")
-    .SetOutputTemplate("%(title)s [%(resolution)s - %(id)s].%(ext)s")
-    .EmbedMetadata()
-    .EmbedThumbnail()
-    .ExecuteAsync("https://www.youtube.com/watch?v=Xt50Sodg7sA");
+    .WithFormat("bestvideo+bestaudio/best")              // Best video + best audio
+    .WithOutputFolder("./downloads")
+    .WithOutputTemplate("%(title)s [%(resolution)s - %(id)s].%(ext)s")
+    .WithEmbedMetadata()
+    .WithEmbedThumbnail()
+    .DownloadAsync("https://www.youtube.com/watch?v=Xt50Sodg7sA");
 ```
 
 ## 2. Auto-Select Best Video (≤1080p) + Best Audio
@@ -27,9 +27,9 @@ string bestVideo = await ytdlp.GetBestVideoFormatIdAsync(url, maxHeight: 1080);
 string bestAudio = await ytdlp.GetBestAudioFormatIdAsync(url);
 
 await ytdlp
-    .SetFormat($"{bestVideo}+{bestAudio}/best")
-    .SetOutputFolder("./best-auto")
-    .ExecuteAsync(url);
+    .WithFormat($"{bestVideo}+{bestAudio}/best")
+    .WithOutputFolder("./best-auto")
+    .DownloadAsync(url);
 ```
 
 ## 3. Download Audio-Only as MP3
@@ -38,11 +38,11 @@ await ytdlp
 string bestAudio = await ytdlp.GetBestAudioFormatIdAsync(url);
 
 await ytdlp
-    .SetFormat(bestAudio)
-    .ExtractAudio("mp3")
-    .SetOutputFolder("./audio")
-    .SetOutputTemplate("%(title)s - %(uploader)s.%(ext)s")
-    .ExecuteAsync(url);
+    .WithFormat(bestAudio)
+    .WithExtractAudio("mp3")
+    .WithOutputFolder("./audio")
+    .WithOutputTemplate("%(title)s - %(uploader)s.%(ext)s")
+    .DownloadAsync(url);
 ```
 
 ## 4. Show Real-Time Progress with Console Bar
@@ -78,22 +78,22 @@ internal static class ConsoleProgress
 }
 
 // Usage
-ytdlp.OnProgressDownload += (s, e) => 
+ytdlp.ProgressDownload += (s, e) => 
     ConsoleProgress.Update(e.Percent, $"{e.Speed}  ETA {e.ETA}");
 
-ytdlp.OnCompleteDownload += (s, msg) => ConsoleProgress.Complete();
+ytdlp.DownloadCompleted += (s, msg) => ConsoleProgress.Complete();
 
-await ytdlp.SetFormat("best").ExecuteAsync(url);
+await ytdlp.WithFormat("best").DownloadAsync(url);
 ```
 
 ## 5. Remove SponsorBlock Segments (Sponsor + Intro + Outro)
 
 ```csharp
 await ytdlp
-    .RemoveSponsorBlock("sponsor", "intro", "outro")
-    .SetFormat("best")
-    .SetOutputFolder("./sponsor-free")
-    .ExecuteAsync(url);
+    .WithRemoveSponsorBlock("sponsor", "intro", "outro")
+    .WithFormat("best")
+    .WithOutputFolder("./sponsor-free")
+    .DownloadAsync(url);
 ```
 
 ## 6. Faster Download with Concurrent Fragments
@@ -101,8 +101,8 @@ await ytdlp
 ```csharp
 await ytdlp
     .WithConcurrentFragments(8)   // 8 parallel chunks
-    .SetFormat("best")
-    .ExecuteAsync(url);
+    .WithFormat("best")
+    .DownloadAsync(url);
 ```
 
 ## 7. Batch Download (4 concurrent)
@@ -117,9 +117,9 @@ var urls = new[]
 };
 
 await ytdlp
-    .SetFormat("best[height<=720]")
-    .SetOutputFolder("./batch")
-    .ExecuteBatchAsync(urls, maxConcurrency: 4);
+    .WithFormat("best[height<=720]")
+    .WithOutputFolder("./batch")
+    .DownloadBatchAsync(urls, maxConcurrency: 4);
 ```
 
 ## 8. Cancel a Download After 20 Seconds
@@ -130,8 +130,8 @@ var cts = new CancellationTokenSource(TimeSpan.FromSeconds(20));
 try
 {
     await ytdlp
-        .SetFormat("best")
-        .ExecuteAsync(url, cts.Token);
+        .WithFormat("best")
+        .DownloadAsync(url, cts.Token);
 }
 catch (OperationCanceledException)
 {
@@ -143,33 +143,34 @@ catch (OperationCanceledException)
 
 ```csharp
 ytdlp
-    .SetFormat("137+251")
-    .EmbedMetadata()
-    .SetOutputTemplate("%(title)s.%(ext)s")
-    .AddCustomCommand("--sleep-interval 2 --no-mtime");
+    .WithFormat("137+251")
+    .WithEmbedMetadata()
+    .WithOutputTemplate("%(title)s.%(ext)s")
+    .AddFlag(--no-mtime")
+    .AddOption("--sleep-interval, "2");
 
 Console.WriteLine("Final command:");
-Console.WriteLine(ytdlp.PreviewCommand());
+Console.WriteLine(ytdlp.Preview("https://youtube.com/watch?v=xxxx"));
 
 // Example output:
-// --embed-metadata -f "137+251" -o "%(title)s.%(ext)s" --sleep-interval 2 --no-mtime
+// --embed-metadata -f "137+251" -o "%(title)s.%(ext)s" --no-mtime --sleep-interval "2" "https://youtube.com/watch?v=xxxx"
 ```
 
 ## 10. Advanced: Cookies + Proxy + Custom Header
 
 ```csharp
 await ytdlp
-    .CookiesFromBrowser("chrome")                           // Load Chrome cookies
-    .UseProxy("http://proxy.example.com:8080")              // Proxy
-    .SetCustomHeader("Referer", "https://referrer.com")     // Custom header
-    .SetFormat("best")
-    .ExecuteAsync("https://members-only-video-url");
+    .WithCookiesFromBrowser("chrome")                           // Load Chrome cookies
+    .WithUseProxy("http://proxy.example.com:8080")              // Proxy
+    .WithCustomHeader("Referer", "https://referrer.com")     // Custom header
+    .WithFormat("best")
+    .DownloadAsync("https://members-only-video-url");
 ```
 
 ## 11. Fetch & Display Full Metadata
 
 ```csharp
-var meta = await ytdlp.GetVideoMetadataJsonAsync(url);
+var meta = await ytdlp.GetMetadataAsync(url);
 
 if (meta != null)
 {
