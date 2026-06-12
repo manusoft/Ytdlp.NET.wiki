@@ -1,5 +1,3 @@
-# Usage Examples
-
 This page contains practical, copy-paste-ready examples for common tasks using **Ytdlp.NET v3.0**.
 
 All examples assume you have already installed the library and yt-dlp (via companion packages or PATH).
