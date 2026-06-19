@@ -300,6 +300,200 @@ ytdlp.PostProcessingStarted += (s, msg) => Console.WriteLine($"Post-processing-s
 ytdlp.PostProcessingCompleted += (s, msg) => Console.WriteLine($"Post-processing-complete: {msg}");
 ```
 ---
+
+## 🛠 Methods
+
+### Probe
+* `VersionAsync()`
+* `UpdateAsync(UpdateChannel channel, string specificVersion)`
+* `GetExtractorsAsync()`
+* `GetAdobePassListAsync()`
+* `GetSubtitlesAsync(string url)`
+* `GetMetadataAsync(string url)`
+* `GetMetadataRawAsync(string url)`
+* `GetDeepMetadataAsync(string url)`
+* `GetDeepMetadataRawAsync(string url)`
+* `GetFormatsAsync(string url)`
+* `GetMetadataLiteAsync(string url)`
+* `GetMetadataLiteAsync(string url, IEnumerable<string> fields)`
+* `GetBestAudioFormatIdAsync(string url)`
+* `GetBestVideoFormatIdAsync(string url, int maxHeight)`
+
+### Download
+* `DownloadAsync(string url)`
+* `DownloadBatchAsync(IEnumerable<string> urls, int maxConcurrency)`
+
+### Advanced Execution
+* `ExecuteRawAsync(string arguments, Action<string>? onLineReceived = null, CancellationToken ct = default, bool tuneProcess = true)`
+
+---
+
+## 🛠 Fluent Methods
+
+### General Options
+* `.WithIgnoreErrors()`
+* `.WithAbortOnError()`
+* `.WithIgnoreConfig()`
+* `.WithConfigLocations(string path)`
+* `.WithPluginDirs(string path)`
+* `.WithNoPluginDirs(string path)`
+* `.WithJsRuntime(Runtime runtime, string runtimePath)`
+* `.WithNoJsRuntime()`
+* `.WithFlatPlaylist()`
+* `.WithLiveFromStart()`
+* `.WithWaitForVideo(TimeSpan? maxWait = null)`
+* `.WithMarkWatched()`   
+
+### Network Options
+* `.WithProxy(string? proxy)`
+* `.WithSocketTimeout(TimeSpan timeout)`
+* `.WithForceIpv4()`
+* `.WithForceIpv6()`
+* `.WithEnableFileUrls()`
+
+### Geo-restriction Options
+* `.WithGeoVerificationProxy(string url)`
+* `.WithGeoBypassCountry(string countryCode)`
+
+### Video Selection
+* `.WithPlaylistItems(string items)`
+* `.WithMinFileSize(string size)`
+* `.WithMaxFileSize(string size)`
+* `.WithDate(string date)`
+* `.WithDateBefore(string date)`
+* `.WithDateAfter(string date)`
+* `.WithMatchFilter(string filterExpression)`
+* `.WithNoPlaylist()`
+* `.WithYesPlaylist()`
+* `.WithAgeLimit(int years)`
+* `.WithDownloadArchive(string archivePath = "archive.txt")`
+* `.WithMaxDownloads(int count)`
+* `.WithBreakOnExisting()`
+
+### Download Options
+* `.WithConcurrentFragments(int count = 8)`
+* `.WithLimitRate(string rate)`
+* `.WithThrottledRate(string rate)`
+* `.WithRetries(int maxRetries)`
+* `.WithFileAccessRetries(int maxRetries)`
+* `.WithFragmentRetries(int retries)`
+* `.WithSkipUnavailableFragments()`
+* `.WithAbortOnUnavailableFragments()`
+* `.WithKeepFragments()`
+* `.WithBufferSize(string size)`
+* `.WithNoResizeBuffer()`
+* `.WithPlaylistRandom()`
+* `.WithHlsUseMpegts()`
+* `.WithNoHlsUseMpegts()`
+* `.WithDownloadSections(string regex)`
+
+### Filesystem Options
+* `.WithHomeFolder(string path)`
+* `.WithTempFolder(string path)`
+* `.WithOutputFolder(string path)`
+* `.WithFFmpegLocation(string path)`
+* `.WithOutputTemplate(string template)`
+* `.WithRestrictFilenames()`
+* `.WithWindowsFilenames()`
+* `.WithTrimFilenames(int length)`
+* `.WithNoOverwrites()`
+* `.WithForceOverwrites()`
+* `.WithNoContinue()`
+* `.WithNoPart()`
+* `.WithMtime()`
+* `.WithWriteDescription()`
+* `.WithWriteInfoJson()`
+* `.WithNoWritePlaylistMetafiles()`
+* `.WithNoCleanInfoJson()`
+* `.WriteComments()`
+* `.WithNoWriteComments()`
+* `.WithLoadInfoJson(string path)`
+* `.WithCookiesFile(string path)`
+* `.WithCookiesFromBrowser(string browser)`
+* `.WithNoCacheDir()`
+* `.WithRemoveCacheDir()`
+
+### Thumbnail Options
+* `.WithThumbnails(bool allSizes = false)`
+
+### Verbosity and Simulation Options
+* `.WithQuiet()`
+* `.WithNoWarnings()`
+* `.WithSimulate()`
+* `.WithNoSimulate()`
+* `.WithSkipDownload()`
+* `.WithVerbose()`
+
+### Workgrounds
+* `.WithAddHeader(string header, string value)`
+* `.WithSleepInterval(double seconds, double? maxSeconds = null)`
+* `.WithSleepSubtitles(double seconds)`
+
+### Video Format Options
+* `.WithFormat(string format)`
+* `.WithMergeOutputFormat(string format)`
+
+### Subtitle Options
+* `.WithSubtitles(string languages = "all", bool auto = false)`
+
+### Authentication Options
+* `.WithAuthentication(string username, string password)`
+* `.WithTwoFactor(string code)`
+* `.WithVideoPassword(string password)`
+* `.WithAdobePassAuthentication(string mso, string username, string password)`
+
+### Post-Processing Options
+* `.WithExtractAudio(string format, int quality = 5)`
+* `.WithRemuxVideo(string format)` usage 'mp4' or 'mp4>mkv'
+* `.WithRecodeVideo(string format, string? videoCodec = null, string? audioCodec = null)`
+* `.WithPostprocessorArgs(PostProcessors postprocessor, string args)`
+* `.WithKeepVideo()`
+* `.WithNoPostOverwrites()`
+* `.WithEmbedSubtitles()`
+* `.WithEmbedThumbnail()`
+* `.WithEmbedMetadata()`
+* `.WithEmbedChapters()`
+* `.WithEmbedInfoJson()`
+* `.WithNoEmbedInfoJson()`
+* `.WithReplaceInMetadata(string field, string regex, string replacement)`
+* `.WithConcatPlaylist(string policy = "always")`
+* `.WithFFmpegLocation(string? ffmpegPath)`
+* `.WithConvertSubtitles(string format = "none")`
+* `.WithConvertThumbnails(string format = "jpg")`
+* `.WithSplitChapters() => AddFlag("--split-chapters")`
+* `.WithRemoveChapters(string regex)`
+* `.WithForceKeyframesAtCuts()`
+* `.WithUsePostProcessor(PostProcessors postProcessor, string? postProcessorArgs = null)`
+
+### SponsorBlock Options
+* `.WithSponsorblockMark(string categories = "all")`
+* `.WithSponsorblockRemove(string categories = "all")`
+* `.WithNoSponsorblock()`
+
+### Advanced Options
+* `.AddFlag(string flag)`
+* `.AddOption(string key, string value)`
+
+### Downloaders
+* `.WithExternalDownloader(string downloaderName, string? downloaderArgs = null)`
+* `.WithAria2(int connections = 16)`
+* `.WithHlsNative()`
+* `.WithFfmpegAsLiveDownloader(string? extraFfmpegArgs = null)`
+
+---
+
+## ⚙️ Customization
+
+If you need specific arguments not covered by the fluent API:
+
+```csharp
+ytdlp.AddFlag("--no-check-certificate")
+     .AddOption("--external-downloader", "aria2c")
+     .DownloadAsync(url);
+```
+
+---
+
 ## Dependencies
 
 - **.NET 8.0** or later
