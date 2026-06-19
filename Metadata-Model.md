@@ -84,7 +84,7 @@ Represents a single format entry (from `formats` or `requested_formats` array).
 ### Fetch & display metadata
 
 ```csharp
-var meta = await ytdlp.GetVideoMetadataJsonAsync(url);
+var meta = await ytdlp.GetMetadataAsync(url);
 
 if (meta != null)
 {
@@ -106,7 +106,7 @@ if (meta != null)
 ### Select format from metadata
 
 ```csharp
-var meta = await ytdlp.GetVideoMetadataJsonAsync(url);
+var meta = await ytdlp.GetMetadataAsync(url);
 
 var bestAudio = meta?.Formats?
     .Where(f => f.IsAudio)
@@ -131,4 +131,4 @@ if (bestAudio != null)
 - [Changelog](Changelog)
 - NuGet Gallery: https://www.nuget.org/packages/Ytdlp.Stable.Build (and others)
 
-*Last updated: February 15, 2026*
+*Last updated: June 20, 2026*
