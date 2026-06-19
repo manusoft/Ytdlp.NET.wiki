@@ -318,4 +318,4 @@ ytdlp.PostProcessingCompleted += (s, msg) => Console.WriteLine($"Post-processing
 2. yt-dlp releases: https://github.com/yt-dlp/yt-dlp/releases
 3. FFmpeg builds: https://www.gyan.dev/ffmpeg/builds/
 
-*This page was last edited on MArch 24, 2026.*
+*This page was last edited on June 20, 2026.*
