@@ -1,1 +1,1 @@
-Copyright (C) 2025-2026 Manojbabu, Manuhub
+Copyright © 2025-2026 Manojbabu, Manuhub
