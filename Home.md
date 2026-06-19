@@ -8,7 +8,7 @@ It provides a fluent, strongly-typed API to build yt-dlp commands, fetch rich me
 |-------------------------------|---
 | **Developer**                 | Manojbabu (manusoft/manuhub)             |
 | **Initial release**           | 2025                         |
-| **Stable release**            | 3.0.0                        |
+| **Stable release**            | 4.0.0                        |
 | **Repository**                | [github.com/manusoft/Ytdlp.NET](https://github.com/manusoft/Ytdlp.NET) |
 | **Written in**                | C# (.NET 8.0 or later)     |
 | **License**                   | MIT                          |
@@ -16,41 +16,53 @@ It provides a fluent, strongly-typed API to build yt-dlp commands, fetch rich me
 
 ---
 
-# ✨ Features
+## ✨ Features
 
-* Fluent API (`WithXxx()` methods)
-* Immutable design (thread‑safe instances)
-* Real‑time progress events
-* Metadata & format probing
-* Batch downloads
-* Cancellation support
-* Cross‑platform support
-* Strongly typed event system
-* Async execution
-* `IAsyncDisposable` support
+- **Fluent API**: Build yt-dlp commands with `WithXxx()` methods.
+- **Immutable & thread-safe**: Each method returns a new instance, safe for parallel usage.
+- **Progress & Events**: Real-time progress tracking and post-processing notifications.
+- **Format Listing**: Retrieve and parse available formats.
+- **Batch Downloads**: Sequential or parallel execution.
+- **Output Templates**: Flexible naming with yt-dlp placeholders.
+- **Custom Command Injection**: Add extra yt-dlp options safely.
+- **Cross-platform**: Windows, macOS, Linux.
 
 ---
 
-## ⚠️ Important Notes
+## 🚀 New in v4.0.0
 
-* **Namespace migrated**: `ManuHub.Ytdlp.NET` — update your `using` directives.
-* **External JS runtime**: yt-dlp requires an external JS runtime like **deno.exe** (from [denoland/deno](https://deno.land)) for YouTube downloads with JS challenges.
-* **Required tools**:
+- **Lifecycle Refinement: No disposal required.** The library no longer implements ``IDisposable`` or ``IAsyncDisposable``. Instances are plain configuration objects.
+- **Advanced Execution:** New `ExecuteRawAsync()` for power users who need to execute custom commands that bypass the fluent builder.
+- **Deep Metadata Support:** Added ``GetDeepMetadataAsync()`` and ``GetDeepMetadataRawAsync()`` for full hierarchical structure (playlists → seasons → episodes).
+- **Traverse Helper:** New ``Traverse()`` method for easy iteration over nested playlist entries.
+- **Improved Auth:** Enhanced ``WithAdobePassAuthentication()`` and ``WithAuthentication()`` handling.
+- **Subtitle Extraction:** New ``GetSubtitlesAsync()`` for streamlined subtitle retrieval.
+- **MSO Listing:** New ``GetAdobePassListAsync()`` for Adobe Pass mso listing.
+- **Robust Core:** Modernized ``ProcessRunner`` and ``ProcessFactory`` for efficient, isolated execution
+
+---
+
+## 🔧 Required Tools
+
+- **Namespace**: `ManuHub.Ytdlp.NET` 
+- **External JS runtime**: yt-dlp requires an external JS runtime like **deno.exe** (from [denoland/deno](https://deno.land)) for YouTube downloads with JS challenges.
 
 ```
-Tools/
+tools/
 ├─ yt-dlp.exe
-├─ deno.exe
 ├─ ffmpeg.exe
-└─ ffprobe.exe
+├─ ffprobe.exe
+└─ deno.exe
 ```
 
-> Recommended: Use companion NuGet packages:
->
-> * `ManuHub.Ytdlp`
-> * `ManuHub.Deno`
-> * `ManuHub.FFmpeg`
-> * `ManuHub.FFprobe`
+- **Recommended:** Use companion NuGet packages:
+
+| Package | Description |
+|---------|-------------|
+| **ManuHub.Ytdlp** | Core download engine |
+| **ManuHub.Deno** | JavaScript challenge resolution |
+| **ManuHub.FFmpeg** | Post-processing, merging, and conversion |
+| **ManuHub.FFprobe** | Format probing and metadata extraction |
 
 Example path resolution in .NET:
 
@@ -61,171 +73,232 @@ var ffmpegPath = Path.Combine(AppContext.BaseDirectory, "tools");
 
 ---
 
-# 🔧 Basic Usage
+## 🧬 Core Concepts
 
-### Download a video
+### No Disposal Required
+
+**Ytdlp** holds no unmanaged resources. Create instances, share them, and let the GC collect them. All internal runners are created per-call.
+
+### Immutable Fluent API
+
+Every configuration method (e.g., ``WithOutputFolder``, ``WithFormat``) returns a new instance, ensuring the original is never modified. This makes branching configurations safe and clean.
+
+### Thread Safety
+
+A single ``Ytdlp`` instance can be shared across threads. Each execution creates isolated internal runners, allowing concurrent downloads without synchronization.
+
+### Secure Authentication
+
+Implemented secure authentication handling for various scenarios, including standard username/password and Adobe Pass authentication.
+
+- .WithAuthentication(string username, string password)
+- .WithAdobePassAuthentication(string mso, string username, string password)
+
+> It securely handles credentials by passing them via standard input to the yt-dlp process, avoiding exposure in command-line arguments or logs. The library ensures that sensitive information is not stored in memory longer than necessary and is properly disposed of after use.
+
+---
+
+## 🚀 Quick Start
+
+### 1. Basic Download
 
 ```csharp
-await using var ytdlp = new Ytdlp("tools\\yt-dlp.exe")
-    .WithFormat("best")
+var ytdlp = new Ytdlp("yt-dlp.exe")
     .WithOutputFolder("./downloads")
-    .WithOutputTemplate("%(title)s.%(ext)s");
+    .WithBestVideoPlusBestAudio()
+    .WithEmbedMetadata();
 
-ytdlp.OnProgressDownload += (s, e) =>
-    Console.WriteLine($"{e.Percent:F1}% {e.Speed} ETA {e.ETA}");
+// Subscribe to events
+ytdlp.ProgressDownload += (s, e) => Console.WriteLine($"Progress: {e.Percent:F2}%");
+ytdlp.DownloadCompleted += (s, msg) => Console.WriteLine($"Finished: {msg}");
 
-await ytdlp.DownloadAsync("https://www.youtube.com/watch?v=VIDEO_ID");
-```
----
-
-# 🎧 Extract audio
-
-```csharp
-await using var ytdlp = new Ytdlp()
-    .WithExtractAudio("mp3")
-    .WithOutputFolder("./audio");
-
-await ytdlp.DownloadAsync(url);
+// Execute
+await ytdlp.DownloadAsync("https://www.youtube.com/watch?v=XXX");
 ```
 
----
-
-# 📊 Monitor Progress
+### 2. Immutable Configuration Branching
 
 ```csharp
-ytdlp.OnProgressDownload += (s, e) =>
+// Define a shared base configuration
+var baseConfig = new Ytdlp("yt-dlp.exe").WithOutputFolder("./media");
+
+// Create specialized versions
+var audioOnly = baseConfig.WithBestAudioOnly();
+var highRes = baseConfig.WithMaxHeightOrBest(1080);
+
+// baseConfig, audioOnly, and highRes are independent, thread-safe instances
+await Task.WhenAll(
+    audioOnly.DownloadAsync(url1),
+    highRes.DownloadAsync(url2)
+);
+```
+
+---
+## ⚡ Advanced Execution & Control
+
+For power users who need to execute custom commands that bypass the fluent builder, use `ExecuteRawAsync`. This acts as an "escape hatch" for scenarios where specific, non-standard, or experimental `yt-dlp` flags are required.
+
+### How it works
+This method automatically intelligently switches output handling based on how you use it:
+
+- **Streaming Mode:** Provide an `Action<string>` to `onLineReceived` to stream output in real-time (ideal for progress monitoring or logs).
+- **Capture Mode:** Pass null to `onLineReceived` to capture the entire process output into result.FullOutput (ideal for JSON metadata probing or one-off commands).
+
+```csharp
+var ytdlp = new Ytdlp("yt-dlp.exe");
+
+// 1. Capture Mode (Probe/Manual)
+var result = await ytdlp.ExecuteRawAsync("--version");
+Console.WriteLine($"yt-dlp version: {result.FullOutput}");
+
+// 2. Streaming Mode (Real-time tracking)
+await ytdlp.ExecuteRawAsync("--help", onLineReceived: line => Console.WriteLine(line));
+```
+
+> **Note:** While `ExecuteRawAsync` handles security and formatting, logical validation (e.g., passing valid `yt-dlp` flags) remains the responsibility of the developer. Always prefer the fluent `WithXxx()` methods for standard download tasks.
+
+---
+
+## 📦 Usage Examples
+
+### Fetch Metadata
+
+```csharp
+var ytdlp = new Ytdlp("tools\\yt-dlp.exe");
+
+var metadata = await ytdlp.GetMetadataAsync("https://www.youtube.com/watch?v=abc123");
+
+Console.WriteLine($"Title: {metadata?.Title}, Duration: {metadata?.Duration}");
+```
+
+### Deep Metadata Extraction
+
+```csharp
+var metadata = await ytdlp.GetDeepMetadataAsync(url);
+
+foreach (var root in metadata.Entries ?? [])
 {
-    Console.WriteLine($"{e.Percent:F1}%  {e.Speed}  ETA {e.ETA}");
-};
-
-ytdlp.OnCompleteDownload += (s, msg) =>
-{
-    Console.WriteLine($"Finished: {msg}");
-};
-```
----
-
-# 📦 Fetch Metadata
-
-```csharp
-await using var ytdlp = new Ytdlp();
-
-var metadata = await ytdlp.GetMetadataAsync(url);
-
-Console.WriteLine(metadata?.Title);
-Console.WriteLine(metadata?.Duration);
+    foreach (var item in root.Traverse())
+    {
+        Console.WriteLine(item.Title);
+    }
+}
 ```
 
----
-
-# 🎬 Auto‑Select Best Formats
+### Parallel Execution
 
 ```csharp
-await using var ytdlp = new Ytdlp();
+var ytdlp = new Ytdlp("tools\\yt-dlp.exe")
+    .WithFormat("best")
+    .WithOutputFolder("./batch");
 
-string bestVideo = await ytdlp.GetBestVideoFormatIdAsync(url, 1080);
-string bestAudio = await ytdlp.GetBestAudioFormatIdAsync(url);
-
-await ytdlp
-    .WithFormat($"{bestVideo}+{bestAudio}/best")
-    .DownloadAsync(url);
-```
-
----
-
-# ⚡ Parallel Downloads
-
-```csharp
-var urls = new[]
-{
-    "https://youtu.be/video1",
-    "https://youtu.be/video2"
-};
-
-var tasks = urls.Select(async url =>
-{
-    await using var ytdlp = new Ytdlp()
-        .WithFormat("best")
-        .WithOutputFolder("./batch");
-
-    await ytdlp.DownloadAsync(url);
-});
-
-await Task.WhenAll(tasks);
-```
-
-**OR**
-
-```csharp
 var urls = new[] { "https://youtu.be/vid1", "https://youtu.be/vid2" };
 
- await using var ytdlp = new Ytdlp("tools\\yt-dlp.exe")
-        .WithFormat("best")
-        .WithOutputFolder("./batch");
-
+// Safe: Concurrent usage of the same instance
 await ytdlp.DownloadBatchAsync(urls, maxConcurrency: 3);
 ```
 
----
-
-# 📡 Events
-
-| Event                      | Description              |
-| -------------------------- | ------------------------ |
-| `OnProgressDownload`       | Download progress        |
-| `OnProgressMessage`        | Informational messages   |
-| `OnCompleteDownload`       | File finished            |
-| `OnPostProcessingComplete` | Post‑processing finished |
-| `OnOutputMessage`          | Raw output line          |
-| `OnErrorMessage`           | Error message            |
-| `OnCommandCompleted`       | Process finished         |
-
----
-
-# 🔧 Thread Safety & Disposal
-
-* **Immutable & thread-safe**: Each `WithXxx()` call returns a new instance.
-* **Async disposal**: `Ytdlp` implements `IAsyncDisposable`.
-
-## **Sequential download example**:
+### Extract Audio
 
 ```csharp
-await using var ytdlp = new Ytdlp("tools\\yt-dlp.exe", new ConsoleLogger())
-    .WithFormat("best")
-    .WithOutputFolder("./downloads");
-
-ytdlp.OnProgressDownload += (s, e) => Console.WriteLine($"Progress: {e.Percent:F2}%");
-ytdlp.OnCompleteDownload += (s, msg) => Console.WriteLine($"Download complete: {msg}");
+var ytdlp = new Ytdlp("tools\\yt-dlp.exe")
+    .WithExtractAudio(AudioFormat.Mp3, 5)
+    .WithOutputFolder("./audio")
+    .WithEmbedThumbnail()
+    .WithEmbedMetadata();
 
 await ytdlp.DownloadAsync("https://www.youtube.com/watch?v=RGg-Qx1rL9U");
 ```
 
-## **Parallel download example**:
+### Download a Playlist
 
 ```csharp
-var urls = new[] { "https://youtu.be/video1", "https://youtu.be/video2" };
+var ytdlp = new Ytdlp("tools\\yt-dlp.exe")
+    .WithFormat("best")
+    .WithOutputFolder("./playlists")
+    .WithPlaylistStart(1)
+    .WithPlaylistEnd(5)
+    .OutputTemplate("%(playlist)s/%(playlist_index)s - %(title)s.%(ext)s");
 
-var tasks = urls.Select(async url =>
-{
-    await using var ytdlp = new Ytdlp("tools\\yt-dlp.exe", new ConsoleLogger())
-        .WithFormat("best")
-        .WithOutputFolder("./batch");
-
-    ytdlp.OnProgressDownload += (s, e) => Console.WriteLine($"[{url}] {e.Percent:F2}%");
-    ytdlp.OnCompleteDownload += (s, msg) => Console.WriteLine($"[{url}] Download complete: {msg}");
-
-    await ytdlp.DownloadAsync(url);
-});
-
-await Task.WhenAll(tasks);
+await ytdlp.DownloadAsync("https://www.youtube.com/playlist?list=PL12345");
 ```
 
-## **Key points**:
+### Fetch Formats
 
-1. Always create a **new instance per download** for parallel operations.
-2. Always use `await using` for proper resource cleanup.
-3. Attach events **after the `WithXxx()` call**.
+```csharp
+var ytdlp = new Ytdlp("tools\\yt-dlp.exe");
 
+var formats = await ytdlp.GetFormatsAsync("https://www.youtube.com/watch?v=abc123");
+
+foreach(var format in formats)
+    Console.WriteLine($"Id: {metadata?.Id}, Extension: {metadata?.Extension}");
+```
+
+### Best Format Selection
+
+```csharp
+var ytdlp = new Ytdlp("tools\\yt-dlp.exe");
+
+string bestAudio = await ytdlp.GetBestAudioFormatIdAsync(url);
+string bestVideo = await ytdlp.GetBestVideoFormatIdAsync(url, maxHeight: 720);
+
+await ytdlp
+    .WithFormat($"{bestVideo}+{bestAudio}/best")
+    .WithOutputFolder("./downloads")
+    .DownloadAsync(url);
+```
+
+### Get Subtitles
+
+```csharp
+var ytdlp = new Ytdlp("tools\\yt-dlp.exe");
+var subtitles = await ytdlp.GetSubtitlesAsync("https://www.youtube.com/watch?v=abc123");
+foreach (var sub in subtitles)
+{
+    Console.WriteLine($"Language: {sub.Language}, Format: {sub.Format}, Url: {sub.Url}");
+}
+```
+
+### Get Adobe Pass MSO List
+
+```csharp
+var msoList = await ytdlp.GetAdobePassListAsync();
+```
+
+---
+
+## 📡 Events
+
+| Event                     | Description              |
+| --------------------------| ------------------------ |
+| `ProgressDownload`        | Download progress        |
+| `ProgressMessage`         | Informational messages   |
+| `DownloadCompleted`       | File finished            |
+| `PostProcessingStarted`   | Post‑processing start    |
+| `PostProcessingCompleted` | Post‑processing finished |
+| `OutputMessage`           | Raw output line          |
+| `ErrorMessage`            | Error message            |
+| `CommandCompleted`        | Process finished         |
+
+
+### Example
+```csharp
+// Progress events
+ytdlp.ProgressDownload += (s, e) => Console.WriteLine($"{e.Percent:F1}%  {e.Speed}  ETA {e.ETA}");
+ytdlp.ProgressMessage += (s, msg) => Console.WriteLine(msg);
+
+// Output events
+ytdlp.ErrorMessage += (s, err) => Console.WriteLine($"Error: {err}");
+ytdlp.OutputMessage += (s, msg) => Console.WriteLine(msg);
+
+// Lifecycle events
+ytdlp.DownloadCompleted += (s, msg) => Console.WriteLine($"Finished: {msg}");
+ytdlp.CommandCompleted += (s, e) => Console.WriteLine($"Command finished: {e.Command}");
+
+// Post-Processing events
+ytdlp.PostProcessingStarted += (s, msg) => Console.WriteLine($"Post-processing-start: {msg}");
+ytdlp.PostProcessingCompleted += (s, msg) => Console.WriteLine($"Post-processing-complete: {msg}");
+```
 ---
 ## Dependencies
 
