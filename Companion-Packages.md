@@ -5,12 +5,12 @@ These packages are **optional** but **strongly recommended** for most users.
 
 ## Available Companion Packages
 
-| Package Name                  | Purpose                              | Required? | Latest Version (as of Feb 2026) | Install Command |
+| Package Name                  | Purpose                              | Required? | Latest Version | Install Command |
 |-------------------------------|--------------------------------------|-----------|----------------------------------|-----------------|
-| `Ytdlp.Stable.Build`          | Latest stable yt-dlp executable      | **Yes**   | auto (matches yt-dlp release)   | `Install-Package Ytdlp.Stable.Build` |
-| `Ytdlp.FFmpeg.Build`          | Full FFmpeg binary (merging, conversion, thumbnails) | **Recommended** | auto (latest stable)            | `Install-Package Ytdlp.FFmpeg.Build` |
-| `Ytdlp.FFprobe.Build`         | FFprobe (metadata probing, format detection) | **Recommended** | auto (matches FFmpeg)           | `Install-Package Ytdlp.FFprobe.Build` |
-| `Ytdlp.Deno.Runtime`          | Deno runtime (advanced JS extractor support) | **Yes** | auto (latest stable Deno)       | `Install-Package Ytdlp.Deno.Runtime` |
+| ![Static Badge](https://img.shields.io/badge/ManuHub.Ytdlp-red)      | Latest stable yt-dlp executable      | **Yes**   | ![NuGet Version](https://img.shields.io/nuget/v/ManuHub.Ytdlp)   | `Install-Package ManuHub.Ytdlp` |
+| ![Static Badge](https://img.shields.io/badge/ManuHub.FFmpeg-blue)    | Full FFmpeg binary (merging, conversion, thumbnails) | **Recommended** | ![NuGet Version](https://img.shields.io/nuget/v/ManuHub.FFmpeg)          | `Install-Package ManuHub.FFmpeg` |
+| ![Static Badge](https://img.shields.io/badge/ManuHub.FFprobe-green)  | FFprobe (metadata probing, format detection) | **Recommended** | ![NuGet Version](https://img.shields.io/nuget/v/ManuHub.FFprobe)           | `Install-Package ManuHub.FFprobe` |
+|![Static Badge](https://img.shields.io/badge/ManuHub.Deno-orange)     | Deno runtime (advanced JS extractor support) | **Yes** | ![NuGet Version](https://img.shields.io/nuget/v/ManuHub.Deno)       | `Install-Package ManuHub.Deno` |
 
 ### Why use these packages?
 
@@ -27,14 +27,14 @@ Add any or all of these to your `.csproj` file:
 ```xml
 <ItemGroup>
   <!-- Core yt-dlp (required) -->
-  <PackageReference Include="Ytdlp.Stable.Build" Version="*" />
+  <PackageReference Include="ManuHub.Ytdlp" Version="*" />
 
   <!-- FFmpeg + FFprobe (highly recommended) -->
-  <PackageReference Include="Ytdlp.FFmpeg.Build" Version="*" />
-  <PackageReference Include="Ytdlp.FFprobe.Build" Version="*" />
+  <PackageReference Include="ManuHub.FFmpeg" Version="*" />
+  <PackageReference Include="ManuHub.FFprobe" Version="*" />
 
   <!-- Deno (only if you need advanced JS extraction features) -->
-  <!-- <PackageReference Include="Ytdlp.Deno.Runtime" Version="*" /> -->
+  <PackageReference Include="ManuHub.Deno" Version="*" />
 </ItemGroup>
 ```
 
@@ -65,9 +65,9 @@ ytdlp.SetFFMpegLocation(@"C:\Tools\ffmpeg.exe");
 
 | Problem                                      | Solution |
 |----------------------------------------------|----------|
-| "yt-dlp executable not found"                | Install `Ytdlp.Stable.Build` or place `yt-dlp.exe` in PATH |
-| No merging / audio extraction                | Install `Ytdlp.FFmpeg.Build` + `Ytdlp.FFprobe.Build` |
-| Advanced JS extractor fails                  | Install `Ytdlp.Deno.Runtime` |
+| "yt-dlp executable not found"                | Install `ManuHub.Ytdlp` or place `yt-dlp.exe` in PATH |
+| No merging / audio extraction                | Install `ManuHub.FFmpeg` + `ManuHub.FFprobe` |
+| Advanced JS extractor fails                  | Install `ManuHub.Deno` |
 | Old binaries used                            | Clean/rebuild solution or update packages (`Update-Package`) |
 
 ## See also
@@ -75,4 +75,4 @@ ytdlp.SetFFMpegLocation(@"C:\Tools\ffmpeg.exe");
 - [Metadata Model](Metadata-Model)
 - NuGet Gallery: https://www.nuget.org/packages/Ytdlp.Stable.Build (and others)
 
-*Last updated: February 15, 2026*
+*Last updated: June 20, 2026*
