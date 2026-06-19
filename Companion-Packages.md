@@ -58,7 +58,7 @@ If you prefer your own binaries or a specific version:
 var ytdlp = new Ytdlp(ytDlpPath: @"C:\Tools\yt-dlp.exe");
 
 // Optional: override FFmpeg location
-ytdlp.SetFFMpegLocation(@"C:\Tools\ffmpeg.exe");
+ytdlp.WithFFMpegLocation(@"C:\Tools\ffmpeg.exe");
 ```
 
 ## Troubleshooting
