@@ -304,27 +304,36 @@ ytdlp.PostProcessingCompleted += (s, msg) => Console.WriteLine($"Post-processing
 ## 🛠 Methods
 
 ### Probe
-* `VersionAsync()`
-* `UpdateAsync(UpdateChannel channel, string specificVersion)`
-* `GetExtractorsAsync()`
-* `GetAdobePassListAsync()`
-* `GetSubtitlesAsync(string url)`
-* `GetMetadataAsync(string url)`
-* `GetMetadataRawAsync(string url)`
-* `GetDeepMetadataAsync(string url)`
-* `GetDeepMetadataRawAsync(string url)`
-* `GetFormatsAsync(string url)`
-* `GetMetadataLiteAsync(string url)`
-* `GetMetadataLiteAsync(string url, IEnumerable<string> fields)`
-* `GetBestAudioFormatIdAsync(string url)`
-* `GetBestVideoFormatIdAsync(string url, int maxHeight)`
+
+| Method                                                        | Description                                                                 |
+| --------------------------------------------------------------| ----------------------------------------------------------------------------|
+| Preview(string url)                                           | Command preview for debug operations.                                       |
+| VersionAsync()                                                | Retrieves the current version string of the underlying yt-dlp executable.   |
+| UpdateAsync(UpdateChannel channel, string specificVersion)    | Updates the underlying yt-dlp binary to the latest version on the specified release channel.   |
+| GetExtractorsAsync()                                          | List all supported extractors and exit.                                     |
+| GetAdobePassListAsync()                                       | List all supported MSOs for Adobe Pass authentication and exit.             |
+| GetSubtitlesAsync(string url)                                 | Probes the specified URL to retrieve a list of available subtitle tracks.   |
+| GetMetadataAsync(string url)                                  | Fetches video metadata from the specified URL.                              |
+| GetMetadataRawAsync(string url)                               | Fetches raw JSON metadata the specified URL.                                |
+| GetDeepMetadataAsync(string url)                              | Gets deep metadata for the specified URL by requesting non-flat JSON and deserializing it into a Metadata object.             |
+| GetDeepMetadataRawAsync(string url)                           | Asynchronously retrieves deep (non-flattened) metadata for the specified URL as raw JSON.             |
+| GetFormatsAsync(string url)                                   | Retrieves a list of all available stream formats for a given URL.           |
+| GetMetadataLiteAsync(string url)                              | Fetches a lightweight version of video metadata.                            |
+| GetMetadataLiteAsync(string url, IEnumerable<string> fields)  | Fetches a specific subset of metadata fields from the specified URL.        |             
+| GetBestAudioFormatIdAsync(string url)                         | Probes the specified URL to find the ID of the best available audio format. |                           | GetBestVideoFormatIdAsync(string url, int maxHeight)          | Probes the specified URL to find the ID of the best available video format within the specified height. | 
 
 ### Download
-* `DownloadAsync(string url)`
-* `DownloadBatchAsync(IEnumerable<string> urls, int maxConcurrency)`
+
+| Method                                                           | Description                                                                 |
+| -----------------------------------------------------------------| ----------------------------------------------------------------------------|
+| DownloadAsync(string url)                                        | Executes download processing for a URL.                                     |
+| DownloadBatchAsync(IEnumerable<string> urls, int maxConcurrency) | Executes batch download processing for a collection of URLs with a specified concurrency limit.   |
 
 ### Advanced Execution
-* `ExecuteRawAsync(string arguments, Action<string>? onLineReceived = null, CancellationToken ct = default, bool tuneProcess = true)`
+
+| Method                                                 | Description                              |
+| -------------------------------------------------------| -----------------------------------------------------------|
+| ExecuteRawAsync(string arguments, Action<string>? onLineReceived = null) | Executes a raw argument string directly. |
 
 ---
 
@@ -512,4 +521,4 @@ ytdlp.AddFlag("--no-check-certificate")
 2. yt-dlp releases: https://github.com/yt-dlp/yt-dlp/releases
 3. FFmpeg builds: https://www.gyan.dev/ffmpeg/builds/
 
-*This page was last edited on June 20, 2026.*
+*This page was last edited on June 28, 2026.*
