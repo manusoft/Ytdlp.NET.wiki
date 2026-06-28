@@ -74,5 +74,3 @@ ytdlp.WithFFMpegLocation(@"C:\Tools\ffmpeg.exe");
 - [Usage Examples](How‐to-Guides)
 - [Metadata Model](Metadata-Model)
 - NuGet Gallery: https://www.nuget.org/packages/ManuHub.Ytdlp (and others)
-
-*Last updated: June 20, 2026*
