@@ -520,5 +520,3 @@ ytdlp.AddFlag("--no-check-certificate")
 1. GitHub repository: https://github.com/manusoft/Ytdlp.NET
 2. yt-dlp releases: https://github.com/yt-dlp/yt-dlp/releases
 3. FFmpeg builds: https://www.gyan.dev/ffmpeg/builds/
-
-*This page was last edited on June 28, 2026.*
