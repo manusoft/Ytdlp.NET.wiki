@@ -130,5 +130,3 @@ if (bestAudio != null)
 - [Usage Examples](How‐to-Guides)
 - [Changelog](Changelog)
 - NuGet Gallery: https://www.nuget.org/packages/Ytdlp.Stable.Build (and others)
-
-*Last updated: June 20, 2026*
